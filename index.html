@@ -1,0 +1,599 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>برنامه هفتگی مدیریتی</title>
+<meta name="claude:search" content="Persian weekly planner for the management of an education district office, styled like a printed pastel planner page with plants. On wide screens it is an hourly timetable with one column per day from Saturday to Friday; on phones it is one row per day. Add, edit, tick off and delete meetings, keep weekly priorities and notes, move between weeks with Jalali dates, and copy the week as text.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": []}</script>
+<style>
+/* Layout: a printed planner page. Cream paper with soft colour blobs and plants, a centred title,
+   an hourly grid with pastel day heads on wide screens, day rows on phones, two boxes below. */
+:root {
+  --bg: #fbf7f0; --blob1: rgba(214, 200, 232, .55); --blob2: rgba(246, 208, 192, .6); --blob3: rgba(200, 220, 196, .55);
+  --paper: #fffdf9; --fg: #25332b; --muted: #66746b; --line: #e3dccf; --title: #2a4a3a;
+  --accent: #3d7656; --accent-soft: #e3eedf; --on-accent: #ffffff; --ok: #3d8b63; --danger: #b8473a; --today: #e0a63c;
+  --h0: #dde8d6; --h1: #f6dcd2; --h2: #efe1d7; --h3: #f8e3bd; --h4: #dde8d6; --h5: #e5dff0; --h6: #f3dbe0; --hfg: #2b3a31;
+  --leaf1: #9db89a; --leaf2: #bcd1b2; --pot: #e8cdbd; --sun: #e8c06a;
+  --font: "Vazirmatn", Tahoma, "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101a17; --blob1: rgba(120, 100, 160, .22); --blob2: rgba(170, 100, 80, .2); --blob3: rgba(80, 130, 90, .22);
+    --paper: #17241f; --fg: #e8efe9; --muted: #9db0a5; --line: #2c3e36; --title: #cfe5d2;
+    --accent: #7fc19b; --accent-soft: #223a2e; --on-accent: #0f1b15; --ok: #62c796; --danger: #ef8173; --today: #f0b73a;
+    --h0: #2a3d33; --h1: #43342f; --h2: #3a342e; --h3: #47402a; --h4: #2a3d33; --h5: #35324a; --h6: #43323a; --hfg: #eef3ee;
+    --leaf1: #5f8a6a; --leaf2: #7aa585; --pot: #7a5f52; --sun: #d9b04e; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101a17; --blob1: rgba(120, 100, 160, .22); --blob2: rgba(170, 100, 80, .2); --blob3: rgba(80, 130, 90, .22);
+  --paper: #17241f; --fg: #e8efe9; --muted: #9db0a5; --line: #2c3e36; --title: #cfe5d2;
+  --accent: #7fc19b; --accent-soft: #223a2e; --on-accent: #0f1b15; --ok: #62c796; --danger: #ef8173; --today: #f0b73a;
+  --h0: #2a3d33; --h1: #43342f; --h2: #3a342e; --h3: #47402a; --h4: #2a3d33; --h5: #35324a; --h6: #43323a; --hfg: #eef3ee;
+  --leaf1: #5f8a6a; --leaf2: #7aa585; --pot: #7a5f52; --sun: #d9b04e; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { direction: rtl; }
+body {
+  margin: 0; color: var(--fg); font-family: var(--font); font-size: 15px; line-height: 1.7;
+  background:
+    radial-gradient(40rem 22rem at 100% 0%, var(--blob3), transparent 70%),
+    radial-gradient(34rem 26rem at 0% 100%, var(--blob1), transparent 70%),
+    radial-gradient(30rem 24rem at 100% 100%, var(--blob2), transparent 70%),
+    var(--bg);
+  padding-block: 18px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 74rem; margin-inline: auto; display: flex; flex-direction: column; gap: 18px; position: relative; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+header { text-align: center; padding-top: 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+header h1 { margin: 0; font-weight: 800; color: var(--title); font-size: clamp(2rem, 7vw, 3.1rem); line-height: 1.35; text-wrap: balance; }
+header .org { margin: 0; color: var(--muted); font-size: 14px; }
+header .rule { width: min(18rem, 60%); height: 1px; background: var(--line); margin-top: 6px; position: relative; }
+header .rule::after { content: ""; position: absolute; left: 50%; top: -3px; width: 7px; height: 7px; border-radius: 50%; background: var(--leaf1); transform: translateX(-50%); }
+
+.bar { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; justify-content: space-between; }
+.nav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.range { font-weight: 700; padding-inline: 8px; color: var(--title); }
+.btn { border: 1px solid var(--line); background: var(--paper); border-radius: 10px; padding: 6px 14px; min-height: 40px; font-weight: 500; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 700; }
+.btn.danger { color: var(--danger); border-color: var(--danger); }
+.btn.danger.armed { background: var(--danger); color: #fff; }
+.stats { color: var(--muted); font-size: 13px; }
+
+/* hourly grid (wide screens) */
+.gridview { display: none; }
+.tg { display: grid; grid-template-columns: 4.4rem repeat(7, minmax(0, 1fr)); background: var(--paper); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.tg > div { border-bottom: 1px solid var(--line); border-inline-start: 1px solid var(--line); min-width: 0; }
+.tg > div:nth-child(8n+1) { border-inline-start: 0; }
+.gh { padding: 8px 4px; text-align: center; background: var(--hbg, var(--h0)); color: var(--hfg); display: flex; flex-direction: column; line-height: 1.4; }
+.gh b { font-size: 14px; font-weight: 800; }
+.gh span { font-size: 12px; opacity: .85; }
+.gh.today { box-shadow: inset 0 -4px 0 var(--today); }
+.gt { background: var(--h0); color: var(--hfg); text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; padding-top: 10px; opacity: .95; }
+.gt.any { font-weight: 700; }
+.gc { position: relative; min-height: 46px; padding: 3px; display: flex; flex-direction: column; gap: 3px; }
+.gc.today { background: color-mix(in srgb, var(--today) 9%, transparent); }
+.gadd { position: absolute; inset: 0; width: 100%; background: transparent; border: 0; padding: 0; opacity: 0; }
+.gadd:hover, .gadd:focus-visible { opacity: 1; background: var(--accent-soft); }
+.gadd::after { content: "+"; color: var(--accent); font-size: 18px; position: absolute; top: 4px; inset-inline-end: 8px; }
+.chip { position: relative; z-index: 1; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px; align-items: start; background: var(--accent-soft); border-radius: 8px; padding: 3px 5px; font-size: 12.5px; line-height: 1.5; }
+.chip .tick { width: 18px; height: 18px; margin-top: 2px; }
+.chip .tick svg { width: 10px; height: 10px; }
+.chip .body .t { font-weight: 700; }
+.chip .body .tm { color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; margin-inline-end: 4px; }
+.chip.done .t { text-decoration: line-through; color: var(--muted); font-weight: 500; }
+
+/* day rows (phones) */
+.listview { display: flex; flex-direction: column; gap: 10px; }
+.day { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: 10px; align-items: stretch; }
+.tape { background: var(--hbg, var(--h0)); color: var(--hfg); border-radius: 10px; padding: 10px 6px; text-align: center; display: flex; flex-direction: column; justify-content: center; gap: 2px; border-bottom: 4px solid transparent; }
+.tape b { font-size: 15px; font-weight: 800; }
+.tape span { font-size: 12px; opacity: .85; }
+.day.today .tape { border-bottom-color: var(--today); }
+.cell { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.day.today .cell { border-color: var(--today); }
+.ev { display: grid; grid-template-columns: auto 3.6rem minmax(0, 1fr); gap: 8px; align-items: start; padding: 6px 4px; }
+.ev + .ev { border-top: 1px dashed var(--line); }
+.tick { width: 26px; height: 26px; margin-top: 2px; border-radius: 50%; border: 2px solid var(--accent); background: transparent; padding: 0; display: grid; place-items: center; color: #fff; flex: none; }
+.tick[aria-pressed="true"] { background: var(--ok); border-color: var(--ok); }
+.tick svg { width: 14px; height: 14px; opacity: 0; }
+.tick[aria-pressed="true"] svg { opacity: 1; }
+.time { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; padding-top: 2px; }
+.time.none { color: var(--muted); font-weight: 400; }
+.body { min-width: 0; background: none; border: 0; text-align: start; padding: 0; width: 100%; }
+.body .t { display: block; font-weight: 700; overflow-wrap: anywhere; }
+.body .m { display: block; color: var(--muted); font-size: 12.5px; overflow-wrap: anywhere; }
+.ev.done .t { text-decoration: line-through; color: var(--muted); font-weight: 500; }
+.add { align-self: flex-start; background: none; border: 1px dashed var(--line); border-radius: 8px; color: var(--accent); padding: 4px 12px; min-height: 36px; }
+.add:hover { border-color: var(--accent); background: var(--accent-soft); }
+.empty-day { color: var(--muted); font-size: 13px; padding: 2px 4px; }
+
+/* priorities and notes */
+.extras { display: grid; grid-template-columns: 1fr; gap: 14px; }
+.box { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; min-width: 0; }
+.box h2 { margin: 0; padding: 7px 12px; text-align: center; font-size: 14px; font-weight: 700; background: var(--hbg, var(--h0)); color: var(--hfg); }
+.box .in { padding: 10px 14px 14px; display: flex; flex-direction: column; gap: 4px; }
+.pr { display: grid; grid-template-columns: 14px auto minmax(0, 1fr); gap: 8px; align-items: center; border-bottom: 1px dotted var(--line); padding-block: 2px; }
+.dot { width: 14px; height: 14px; border-radius: 50%; background: var(--hbg); }
+.pr input { border: 0; background: transparent; min-height: 36px; width: 100%; padding: 0 2px; }
+.pr input.done { text-decoration: line-through; color: var(--muted); }
+.notes { width: 100%; border: 0; background: repeating-linear-gradient(transparent 0, transparent 35px, var(--line) 35px, var(--line) 36px); line-height: 36px; min-height: 11.5rem; resize: vertical; padding: 0 2px; }
+
+details.install { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; color: var(--muted); font-size: 13px; }
+details.install summary { cursor: pointer; color: var(--fg); font-weight: 500; }
+details.install p { margin: 6px 0 0; }
+
+.sheet-back { position: fixed; inset: 0; background: rgba(8, 16, 12, .55); display: grid; place-items: end center; z-index: 50; padding: 12px; }
+.sheet { width: min(32rem, 100%); background: var(--paper); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 12px; max-height: 92vh; overflow: auto; border: 1px solid var(--line); }
+.sheet h2 { margin: 0; font-size: 1.1rem; color: var(--title); }
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.field label { font-size: 13px; color: var(--muted); }
+.field input, .field textarea { border: 1px solid var(--line); background: var(--bg); border-radius: 10px; padding: 8px 10px; width: 100%; min-height: 42px; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; }
+.actions .grp { display: flex; gap: 8px; flex-wrap: wrap; }
+.toast { position: fixed; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); background: var(--title); color: var(--bg); padding: 8px 16px; border-radius: 999px; z-index: 60; max-width: 90vw; }
+textarea.out { width: 100%; min-height: 8rem; border: 1px solid var(--line); background: var(--paper); border-radius: 10px; padding: 8px; }
+[hidden] { display: none !important; }
+
+@media (min-width: 860px) {
+  .gridview { display: block; }
+  .listview { display: none; }
+  .extras { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 420px) {
+  .day { grid-template-columns: 4.1rem minmax(0, 1fr); gap: 8px; }
+  .ev { grid-template-columns: auto 3.1rem minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: no-preference) { .sheet { animation: up .18s ease-out; } @keyframes up { from { transform: translateY(14px); opacity: 0; } } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>برنامه هفتگی مدیریتی</h1>
+    <p class="org">آموزش و پرورش ناحیه ۱ اهواز</p>
+    <div class="rule"></div>
+  </header>
+
+  <div class="bar">
+    <div class="nav">
+      <button class="btn" id="next" aria-label="هفته بعد">›</button>
+      <span class="range" id="range"></span>
+      <button class="btn" id="prev" aria-label="هفته قبل">‹</button>
+      <button class="btn" id="today">این هفته</button>
+    </div>
+    <div class="nav">
+      <span class="stats" id="stats"></span>
+      <button class="btn primary" id="mkimg">عکس برنامه هفته</button>
+    </div>
+  </div>
+
+  <main aria-live="polite">
+    <div class="gridview" id="gridview"></div>
+    <div class="listview" id="listview"></div>
+  </main>
+
+  <section class="extras" id="extras" aria-label="اولویت‌ها و یادداشت‌ها">
+    <div class="box" style="--hbg: var(--h0)"><h2>اولویت‌های این هفته</h2><div class="in" id="prio"></div></div>
+    <div class="box" style="--hbg: var(--h1)"><h2>یادداشت‌ها</h2><div class="in" id="notesbox"></div></div>
+  </section>
+
+  <details class="install">
+    <summary>نصب مثل برنامه روی گوشی و کامپیوتر</summary>
+    <p id="installbox"></p>
+    <p>گوشی: در مرورگر از منوی سه‌نقطه گزینهٔ «افزودن به صفحه اصلی» (اندروید) یا «Add to Home Screen» (آیفون) را بزنید. کامپیوتر: در مرورگر کروم یا اج، گزینهٔ «Install» کنار نوار آدرس.</p>
+    <p id="syncnote"></p>
+  </details>
+</div>
+
+<div class="sheet-back" id="sheetback" hidden>
+  <form class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheettitle">
+    <h2 id="sheettitle">برنامهٔ جدید</h2>
+    <div class="field"><label for="f-title">عنوان</label><input id="f-title" required autocomplete="off"></div>
+    <div class="row2">
+      <div class="field"><label for="f-time">ساعت</label><input id="f-time" type="time"></div>
+      <div class="field"><label for="f-place">مکان</label><input id="f-place" autocomplete="off"></div>
+    </div>
+    <div class="field"><label for="f-note">یادداشت</label><textarea id="f-note" rows="2"></textarea></div>
+    <div class="actions">
+      <div class="grp"><button type="submit" class="btn primary">ذخیره</button><button type="button" class="btn" id="cancel">انصراف</button></div>
+      <button type="button" class="btn danger" id="del" hidden>حذف</button>
+    </div>
+  </form>
+</div>
+<div class="sheet-back" id="imgback" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="imgtitle">
+    <h2 id="imgtitle">عکس برنامه هفته</h2>
+    <img id="weekimg" alt="عکس برنامه هفتگی" style="width:100%;height:auto;border-radius:10px;border:1px solid var(--line)">
+    <p class="stats">اگر دکمهٔ ذخیره کار نکرد، انگشت را روی عکس نگه دارید و «ذخیره تصویر» را بزنید.</p>
+    <div class="actions"><div class="grp"><button class="btn primary" id="saveimg" type="button">ذخیره عکس</button><button class="btn" id="closeimg" type="button">بستن</button></div></div>
+  </div>
+</div>
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script>
+(function () {
+  var DAYS = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه'];
+  var FADIG = '۰۱۲۳۴۵۶۷۸۹';
+  var fa = function (s) { return String(s).replace(/\d/g, function (d) { return FADIG[d]; }); };
+  var pad = function (n) { return String(n).padStart(2, '0'); };
+  var iso = function (d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+  var addDays = function (d, n) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() + n); return x; };
+  var satOf = function (d) { return addDays(d, -((d.getDay() + 1) % 7)); };
+  var fDM = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { day: 'numeric', month: 'long' });
+  var fDMY = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { day: 'numeric', month: 'long', year: 'numeric' });
+  var HOURS = []; for (var hh = 6; hh <= 21; hh++) HOURS.push(hh);
+
+  var events = [], weeks = {};
+  var weekStart = satOf(new Date());
+  var col = null, wcol = null, local = false, loaded = false;
+  var editing = null;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var toastTimer;
+  function toast(msg) { var t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.hidden = true; }, 2600); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  var CHECK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 5"/></svg>';
+
+  /* ---------- storage ---------- */
+  function loadLocal(k) { try { return JSON.parse(localStorage.getItem(k) || (k === 'weekly-plan-weeks' ? '{}' : '[]')); } catch (e) { return k === 'weekly-plan-weeks' ? {} : []; } }
+  function saveLocal() { try { localStorage.setItem('weekly-plan-events', JSON.stringify(events)); localStorage.setItem('weekly-plan-weeks', JSON.stringify(weeks)); } catch (e) {} }
+  function useLocal() {
+    local = true; loaded = true; col = null; wcol = null;
+    events = loadLocal('weekly-plan-events'); weeks = loadLocal('weekly-plan-weeks');
+    render(); renderExtras();
+    $('syncnote').textContent = 'ذخیره‌سازی فعلی فقط روی همین مرورگر است و بین دستگاه‌ها هماهنگ نمی‌شود.';
+  }
+  function startStore() {
+    var cl = window.claude;
+    if (!cl || !cl.use) { useLocal(); return; }
+    var timer = setTimeout(function () { if (!loaded) useLocal(); }, 10000);
+    cl.use('db').then(function (db) {
+      if (!db) { clearTimeout(timer); useLocal(); return; }
+      col = db.collection('events'); wcol = db.collection('weeks');
+      col.onSnapshot(function (snap) {
+        clearTimeout(timer);
+        events = snap.docs.map(function (d) { var o = Object.assign({}, d.data()); o.id = d.id; return o; });
+        loaded = true; render();
+      }, function () { clearTimeout(timer); useLocal(); });
+      wcol.onSnapshot(function (snap) {
+        var m = {}; snap.docs.forEach(function (d) { m[d.id] = d.data(); }); weeks = m;
+        if (!$('extras').contains(document.activeElement)) renderExtras();
+      }, function () {});
+      $('syncnote').textContent = 'برنامه‌ها ذخیره می‌شوند و روی همهٔ دستگاه‌هایی که این صفحه را باز می‌کنند یکسان است.';
+    }).catch(function () { clearTimeout(timer); useLocal(); });
+  }
+  function save(ev) {
+    var i = events.findIndex(function (x) { return x.id === ev.id; });
+    if (i >= 0) events[i] = ev; else events.push(ev);
+    render();
+    if (col) { var data = Object.assign({}, ev); delete data.id; col.doc(ev.id).set(data).catch(function () { toast('ذخیره نشد. اجازهٔ ویرایش ندارید یا اتصال قطع است.'); }); }
+    else saveLocal();
+  }
+  function remove(id) {
+    events = events.filter(function (x) { return x.id !== id; });
+    render();
+    if (col) col.doc(id).delete().catch(function () { toast('حذف نشد.'); }); else saveLocal();
+  }
+
+  /* ---------- week extras (priorities, notes) ---------- */
+  var wTimers = {};
+  function wkey() { return iso(weekStart); }
+  function getWeek() {
+    var w = weeks[wkey()] || {};
+    var p = (w.priorities || []).slice(0, 5).map(function (x) { return { t: x.t || '', d: !!x.d }; });
+    while (p.length < 5) p.push({ t: '', d: false });
+    return { priorities: p, notes: w.notes || '' };
+  }
+  function saveWeek(w) {
+    var k = wkey(); weeks[k] = w;
+    if (wcol) {
+      clearTimeout(wTimers[k]);
+      wTimers[k] = setTimeout(function () { wcol.doc(k).set(w).catch(function () { toast('ذخیره نشد.'); }); }, 500);
+    } else saveLocal();
+  }
+  var DOTS = ['--h0', '--h1', '--h3', '--h5', '--h6'];
+  function renderExtras() {
+    var w = getWeek(), prio = $('prio'), nb = $('notesbox');
+    prio.textContent = ''; nb.textContent = '';
+    w.priorities.forEach(function (p, i) {
+      var row = el('div', 'pr');
+      var dot = el('span', 'dot'); dot.style.setProperty('--hbg', 'var(' + DOTS[i] + ')');
+      var tick = el('button', 'tick'); tick.type = 'button'; tick.innerHTML = CHECK;
+      tick.setAttribute('aria-pressed', p.d ? 'true' : 'false'); tick.setAttribute('aria-label', 'انجام شد، اولویت ' + fa(i + 1));
+      tick.style.width = tick.style.height = '22px';
+      var inp = el('input'); inp.type = 'text'; inp.value = p.t; inp.placeholder = 'اولویت ' + fa(i + 1); inp.setAttribute('aria-label', 'اولویت ' + fa(i + 1));
+      if (p.d) inp.className = 'done';
+      inp.oninput = function () { w.priorities[i].t = inp.value; saveWeek(w); };
+      tick.onclick = function () { w.priorities[i].d = !w.priorities[i].d; saveWeek(w); renderExtras(); };
+      row.appendChild(dot); row.appendChild(tick); row.appendChild(inp); prio.appendChild(row);
+    });
+    var ta = el('textarea', 'notes'); ta.value = w.notes; ta.placeholder = 'یادداشت‌های هفته…'; ta.setAttribute('aria-label', 'یادداشت‌های هفته');
+    ta.oninput = function () { w.notes = ta.value; saveWeek(w); };
+    nb.appendChild(ta);
+  }
+
+  /* ---------- render ---------- */
+  function sortEv(a, b) { return (a.time || '').localeCompare(b.time || '') || (a.title || '').localeCompare(b.title || ''); }
+  function rowOf(e) { if (!e.time) return -1; return Math.min(21, Math.max(6, parseInt(e.time.slice(0, 2), 10) || 0)); }
+
+  function chip(e) {
+    var c = el('div', 'chip' + (e.done ? ' done' : ''));
+    var tick = el('button', 'tick'); tick.type = 'button'; tick.innerHTML = CHECK;
+    tick.setAttribute('aria-pressed', e.done ? 'true' : 'false'); tick.setAttribute('aria-label', 'انجام شد: ' + e.title);
+    tick.onclick = function () { save(Object.assign({}, e, { done: !e.done })); };
+    var body = el('button', 'body'); body.type = 'button';
+    var t = el('span', 't');
+    if (e.time) t.appendChild(el('span', 'tm', fa(e.time)));
+    t.appendChild(document.createTextNode(e.title));
+    body.appendChild(t);
+    var meta = [e.place, e.note].filter(Boolean).join(' · ');
+    if (meta) body.appendChild(el('span', 'm', meta));
+    body.onclick = function () { openSheet(e, e.date, ''); };
+    c.appendChild(tick); c.appendChild(body);
+    return c;
+  }
+
+  function render() {
+    var end = addDays(weekStart, 6), todayIso = iso(new Date()), total = 0, done = 0;
+    $('range').textContent = fDM.format(weekStart) + ' تا ' + fDMY.format(end);
+    var keys = [], days = [];
+    for (var i = 0; i < 7; i++) { var d = addDays(weekStart, i); days.push(d); keys.push(iso(d)); }
+    events.forEach(function (e) { if (keys.indexOf(e.date) >= 0) { total++; if (e.done) done++; } });
+
+    /* hourly grid */
+    var g = el('div', 'tg');
+    var corner = el('div', 'gt', 'ساعت'); corner.style.paddingTop = '8px'; g.appendChild(corner);
+    days.forEach(function (d, i) {
+      var h = el('div', 'gh' + (keys[i] === todayIso ? ' today' : '')); h.style.setProperty('--hbg', 'var(--h' + i + ')');
+      h.appendChild(el('b', null, DAYS[i])); h.appendChild(el('span', null, fa(fDM.format(d)))); g.appendChild(h);
+    });
+    var rows = [-1].concat(HOURS);
+    rows.forEach(function (hour) {
+      g.appendChild(el('div', 'gt' + (hour < 0 ? ' any' : ''), hour < 0 ? 'هر ساعت' : fa(pad(hour)) + ':۰۰'));
+      keys.forEach(function (key, i) {
+        var c = el('div', 'gc' + (key === todayIso ? ' today' : ''));
+        var a = el('button', 'gadd'); a.type = 'button';
+        a.setAttribute('aria-label', 'افزودن برنامه ' + DAYS[i] + (hour >= 0 ? ' ساعت ' + fa(pad(hour)) : ''));
+        a.onclick = function () { openSheet(null, key, hour >= 0 ? pad(hour) + ':00' : ''); };
+        c.appendChild(a);
+        events.filter(function (e) { return e.date === key && rowOf(e) === hour; }).sort(sortEv).forEach(function (e) { c.appendChild(chip(e)); });
+        g.appendChild(c);
+      });
+    });
+    var gv = $('gridview'); gv.textContent = ''; gv.appendChild(g);
+
+    /* day rows */
+    var lv = $('listview'); lv.textContent = '';
+    days.forEach(function (d, i) {
+      var key = keys[i];
+      var list = events.filter(function (e) { return e.date === key; }).sort(sortEv);
+      var day = el('section', 'day' + (key === todayIso ? ' today' : ''));
+      var tape = el('div', 'tape'); tape.style.setProperty('--hbg', 'var(--h' + i + ')');
+      tape.appendChild(el('b', null, DAYS[i])); tape.appendChild(el('span', null, fDM.format(d)));
+      var cell = el('div', 'cell');
+      if (!list.length) cell.appendChild(el('div', 'empty-day', loaded ? 'برنامه‌ای ثبت نشده' : 'در حال بارگذاری…'));
+      list.forEach(function (e) {
+        var row = el('div', 'ev' + (e.done ? ' done' : ''));
+        var tick = el('button', 'tick'); tick.type = 'button'; tick.innerHTML = CHECK;
+        tick.setAttribute('aria-pressed', e.done ? 'true' : 'false'); tick.setAttribute('aria-label', 'انجام شد: ' + e.title);
+        tick.onclick = function () { save(Object.assign({}, e, { done: !e.done })); };
+        var time = el('span', 'time' + (e.time ? '' : ' none'), e.time ? fa(e.time) : '—');
+        var body = el('button', 'body'); body.type = 'button';
+        body.appendChild(el('span', 't', e.title));
+        var meta = [e.place, e.note].filter(Boolean).join(' · ');
+        if (meta) body.appendChild(el('span', 'm', meta));
+        body.onclick = function () { openSheet(e, e.date, ''); };
+        row.appendChild(tick); row.appendChild(time); row.appendChild(body); cell.appendChild(row);
+      });
+      var add = el('button', 'add', '+ افزودن برنامه'); add.type = 'button';
+      add.onclick = function () { openSheet(null, key, ''); };
+      cell.appendChild(add); day.appendChild(tape); day.appendChild(cell); lv.appendChild(day);
+    });
+    $('stats').textContent = total ? fa(total) + ' برنامه، ' + fa(done) + ' انجام‌شده' : 'این هفته برنامه‌ای ثبت نشده';
+  }
+
+  /* ---------- sheet ---------- */
+  var armed = false;
+  function openSheet(ev, date, preTime) {
+    editing = { id: ev ? ev.id : null, date: date, done: ev ? !!ev.done : false };
+    $('sheettitle').textContent = ev ? 'ویرایش برنامه' : 'برنامهٔ جدید · ' + fDMY.format(new Date(date + 'T12:00:00'));
+    $('f-title').value = ev ? ev.title || '' : '';
+    $('f-time').value = ev ? ev.time || '' : preTime || '';
+    $('f-place').value = ev ? ev.place || '' : '';
+    $('f-note').value = ev ? ev.note || '' : '';
+    armed = false; var del = $('del'); del.hidden = !ev; del.textContent = 'حذف'; del.classList.remove('armed');
+    $('sheetback').hidden = false; setTimeout(function () { $('f-title').focus(); }, 30);
+  }
+  function closeSheet() { $('sheetback').hidden = true; editing = null; }
+  $('sheet').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var title = $('f-title').value.trim(); if (!title || !editing) return;
+    save({ id: editing.id || 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), date: editing.date, title: title, time: $('f-time').value, place: $('f-place').value.trim(), note: $('f-note').value.trim(), done: editing.done });
+    closeSheet();
+  });
+  $('cancel').onclick = closeSheet;
+  $('sheetback').addEventListener('mousedown', function (e) { if (e.target === this) closeSheet(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('sheetback').hidden) closeSheet(); });
+  $('del').onclick = function () {
+    if (!armed) { armed = true; this.textContent = 'تأیید حذف'; this.classList.add('armed'); return; }
+    if (editing && editing.id) remove(editing.id); closeSheet();
+  };
+
+  /* ---------- navigation ---------- */
+  function go(n) { weekStart = n; render(); renderExtras(); }
+  $('prev').onclick = function () { go(addDays(weekStart, -7)); };
+  $('next').onclick = function () { go(addDays(weekStart, 7)); };
+  $('today').onclick = function () { go(satOf(new Date())); };
+
+  /* ---------- week as a picture (for sending) ---------- */
+  var IMGFONT = '"Vazirmatn", Tahoma, "Segoe UI", sans-serif';
+  var PASTEL = ['#dde8d6', '#f6dcd2', '#efe1d7', '#f8e3bd', '#dde8d6', '#e5dff0', '#f3dbe0'];
+  var lastBlob = null;
+  function wrapLines(ctx, text, maxW) {
+    var words = String(text).split(/\s+/), lines = [], cur = '';
+    words.forEach(function (w) {
+      var t = cur ? cur + ' ' + w : w;
+      if (cur && ctx.measureText(t).width > maxW) { lines.push(cur); cur = w; } else cur = t;
+    });
+    if (cur) lines.push(cur);
+    return lines.length ? lines : [''];
+  }
+  function rr(g, x, y, w, h, r) {
+    g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+  }
+  function buildImage() {
+    var W = 1080, P = 44, R = W - P, tapeW = 196, gap = 14;
+    var cardX = P, cardW = W - 2 * P - tapeW - gap, inner = cardW - 36, timeW = 116, textW = inner - timeW - 10;
+    var m = document.createElement('canvas').getContext('2d'); m.direction = 'rtl';
+    var days = [], y = 0, i;
+    for (i = 0; i < 7; i++) {
+      var key = iso(addDays(weekStart, i));
+      var list = events.filter(function (e) { return e.date === key; }).sort(sortEv);
+      if (i === 6 && !list.length) continue;
+      var items = list.map(function (e) {
+        m.font = '700 30px ' + IMGFONT; var tl = wrapLines(m, e.title, textW);
+        var meta = [e.place, e.note].filter(Boolean).join(' · ');
+        m.font = '400 25px ' + IMGFONT; var ml = meta ? wrapLines(m, meta, textW) : [];
+        return { e: e, tl: tl, ml: ml, h: tl.length * 42 + ml.length * 34 + 12 };
+      });
+      var body = items.reduce(function (s, it) { return s + it.h; }, 0);
+      days.push({ i: i, d: addDays(weekStart, i), items: items, h: Math.max(100, items.length ? body + 24 : 100) });
+    }
+    var w = getWeek(), pr = w.priorities.filter(function (p) { return p.t.trim(); }), notes = w.notes.trim();
+    var headH = 230, total = headH + days.reduce(function (s, d) { return s + d.h + 14; }, 0);
+    var prH = pr.length ? 66 + pr.length * 50 + 18 : 0;
+    m.font = '400 28px ' + IMGFONT;
+    var nl = notes ? notes.split('\n').reduce(function (a, ln) { return a.concat(wrapLines(m, ln || ' ', W - 2 * P - 40)); }, []) : [];
+    var nH = nl.length ? 66 + nl.length * 42 + 18 : 0;
+    if (prH) total += prH + 14; if (nH) total += nH + 14;
+    total += P;
+
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = total; var g = cv.getContext('2d');
+    g.direction = 'rtl'; g.textBaseline = 'middle';
+    g.fillStyle = '#fbf7f0'; g.fillRect(0, 0, W, total);
+    [[W, 0, 520, 'rgba(200,220,196,.55)'], [0, total, 560, 'rgba(214,200,232,.5)'], [W, total, 520, 'rgba(246,208,192,.55)']].forEach(function (b) {
+      var gr = g.createRadialGradient(b[0], b[1], 0, b[0], b[1], b[2]); gr.addColorStop(0, b[3]); gr.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = gr; g.fillRect(0, 0, W, total);
+    });
+    g.textAlign = 'center'; g.fillStyle = '#2a4a3a'; g.font = '800 54px ' + IMGFONT; g.fillText('برنامه هفتگی مدیریتی', W / 2, P + 44);
+    g.fillStyle = '#66746b'; g.font = '500 28px ' + IMGFONT; g.fillText('آموزش و پرورش ناحیه ۱ اهواز', W / 2, P + 100);
+    g.fillStyle = '#2a4a3a'; g.font = '700 32px ' + IMGFONT; g.fillText($('range').textContent, W / 2, P + 150);
+    y = headH;
+    days.forEach(function (day) {
+      g.fillStyle = PASTEL[day.i]; rr(g, R - tapeW, y, tapeW, day.h, 16); g.fill();
+      g.fillStyle = '#2b3a31'; g.textAlign = 'center';
+      g.font = '800 34px ' + IMGFONT; g.fillText(DAYS[day.i], R - tapeW / 2, y + day.h / 2 - 20);
+      g.font = '500 26px ' + IMGFONT; g.fillText(fDM.format(day.d), R - tapeW / 2, y + day.h / 2 + 22);
+      g.fillStyle = '#fffdf9'; rr(g, cardX, y, cardW, day.h, 16); g.fill(); g.strokeStyle = '#e3dccf'; g.lineWidth = 2; g.stroke();
+      g.textAlign = 'right';
+      if (!day.items.length) { g.fillStyle = '#8a968e'; g.font = '400 27px ' + IMGFONT; g.fillText('برنامه‌ای ثبت نشده', cardX + cardW - 18, y + day.h / 2); }
+      var cy = y + 12, xr = cardX + cardW - 18;
+      day.items.forEach(function (it) {
+        var done = it.e.done, ty = cy + 21;
+        g.font = '700 28px ' + IMGFONT; g.fillStyle = it.e.time ? (done ? '#8a968e' : '#3d7656') : '#8a968e';
+        g.fillText(it.e.time ? fa(it.e.time) : '—', xr, ty);
+        var tx = xr - timeW - 10;
+        g.font = '700 30px ' + IMGFONT; g.fillStyle = done ? '#8a968e' : '#25332b';
+        it.tl.forEach(function (ln, k) {
+          var ly = cy + 21 + k * 42; g.fillText(ln, tx, ly);
+          if (done) { var tw = g.measureText(ln).width; g.fillRect(tx - tw, ly, tw, 2.5); }
+        });
+        g.font = '400 25px ' + IMGFONT; g.fillStyle = '#66746b';
+        it.ml.forEach(function (ln, k) { g.fillText(ln, tx, cy + it.tl.length * 42 + 17 + k * 34); });
+        cy += it.h;
+      });
+      y += day.h + 14;
+    });
+    function box(title, color, h) {
+      g.fillStyle = '#fffdf9'; rr(g, P, y, W - 2 * P, h, 16); g.fill(); g.strokeStyle = '#e3dccf'; g.stroke();
+      g.save(); rr(g, P, y, W - 2 * P, h, 16); g.clip(); g.fillStyle = color; g.fillRect(P, y, W - 2 * P, 52); g.restore();
+      g.textAlign = 'center'; g.fillStyle = '#2b3a31'; g.font = '800 28px ' + IMGFONT; g.fillText(title, W / 2, y + 27);
+      g.textAlign = 'right';
+    }
+    if (prH) {
+      box('اولویت‌های این هفته', '#dde8d6', prH);
+      g.font = '500 29px ' + IMGFONT;
+      pr.forEach(function (p, k) {
+        var ly = y + 52 + 30 + k * 50; g.fillStyle = p.d ? '#8a968e' : '#25332b'; g.fillText('• ' + p.t.trim(), R - 20, ly);
+        if (p.d) { var tw = g.measureText('• ' + p.t.trim()).width; g.fillRect(R - 20 - tw, ly, tw, 2.5); }
+      });
+      y += prH + 14;
+    }
+    if (nH) {
+      box('یادداشت‌ها', '#f6dcd2', nH);
+      g.font = '400 28px ' + IMGFONT; g.fillStyle = '#25332b';
+      nl.forEach(function (ln, k) { g.fillText(ln, R - 20, y + 52 + 28 + k * 42); });
+    }
+    return cv;
+  }
+  $('mkimg').onclick = function () {
+    var b = this; b.disabled = true; b.textContent = 'در حال ساخت…';
+    var reset = function () { b.disabled = false; b.textContent = 'عکس برنامه هفته'; };
+    var sample = 'برنامه هفتگی ۰۱۲۳۴۵۶۷۸۹';
+    var load = document.fonts && document.fonts.load
+      ? Promise.all(['400 26px', '500 28px', '700 30px', '800 34px'].map(function (f) { return document.fonts.load(f + ' Vazirmatn', sample); }))
+      : Promise.resolve();
+    load.catch(function () {}).then(function () {
+      var cv = buildImage();
+      cv.toBlob(function (blob) {
+        reset();
+        if (!blob) { toast('ساخت عکس انجام نشد.'); return; }
+        lastBlob = blob; $('weekimg').src = cv.toDataURL('image/png'); $('imgback').hidden = false;
+      }, 'image/png');
+    }).catch(function () { reset(); toast('ساخت عکس انجام نشد.'); });
+  };
+  $('closeimg').onclick = function () { $('imgback').hidden = true; };
+  $('imgback').addEventListener('mousedown', function (e) { if (e.target === this) this.hidden = true; });
+  $('saveimg').onclick = function () {
+    if (!lastBlob) return;
+    var fallback = function () { toast('انگشت را روی عکس نگه دارید و ذخیره کنید.'); };
+    var cl = window.claude; if (!cl || !cl.use) { fallback(); return; }
+    cl.use('downloads').then(function (d) {
+      if (!d) { fallback(); return; }
+      return d.save({ filename: 'weekly-plan-' + wkey() + '.png', data: lastBlob }).then(function () { toast('ذخیره شد.'); }, fallback);
+    }).catch(fallback);
+  };
+
+  /* ---------- install as desktop app ---------- */
+  function setupInstall() {
+    var cl = window.claude; if (!cl || !cl.use) return;
+    cl.use('desktop').then(function (desktop) {
+      if (!desktop) return;
+      try {
+        if (desktop.app && desktop.app.dock && desktop.app.dock.setIcon) {
+          var c = document.createElement('canvas'); c.width = c.height = 256; var g = c.getContext('2d');
+          g.fillStyle = '#fbf7f0'; g.fillRect(0, 0, 256, 256); g.fillStyle = '#dde8d6'; g.fillRect(36, 56, 184, 44);
+          g.fillStyle = '#f6dcd2'; g.fillRect(36, 100, 92, 100); g.fillStyle = '#f8e3bd'; g.fillRect(128, 100, 92, 100);
+          g.strokeStyle = '#3d7656'; g.lineWidth = 6; g.strokeRect(36, 56, 184, 144);
+          desktop.app.dock.setIcon(c.toDataURL('image/png'));
+        }
+      } catch (e) {}
+      if (!desktop.install) return;
+      desktop.install.state().then(function (state) {
+        var box = $('installbox');
+        var offer = function (s) {
+          box.textContent = '';
+          var open = s === 'installed' && desktop.install.open;
+          if (!open && s !== 'available') return;
+          var b = el('button', 'btn primary', open ? 'باز کردن برنامه' : 'نصب به‌عنوان برنامهٔ دسکتاپ'); b.type = 'button';
+          b.onclick = function () { desktop.install[open ? 'open' : 'request']().then(offer, function () {}); };
+          box.appendChild(b);
+        };
+        offer(state);
+      }, function () {});
+    }).catch(function () {});
+  }
+
+  render(); renderExtras();
+  startStore();
+  setupInstall();
+})();
+</script>
+
+</body></html>
