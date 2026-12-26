@@ -1,7 +1,13 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>برنامه هفتگی مدیریتی</title>
 <meta name="claude:search" content="Persian weekly planner for the management of an education district office, styled like a printed pastel planner page with plants. On wide screens it is an hourly timetable with one column per day from Saturday to Friday; on phones it is one row per day. Add, edit, tick off and delete meetings, keep weekly priorities and notes, move between weeks with Jalali dates, and copy the week as text.">
 <meta name="claude:viewport-fit-sides" content="cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#2f6b4c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="برنامه هفتگی">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": []}</script>
 <style>
@@ -552,7 +558,10 @@ textarea.out { width: 100%; min-height: 8rem; border: 1px solid var(--line); bac
   $('imgback').addEventListener('mousedown', function (e) { if (e.target === this) this.hidden = true; });
   $('saveimg').onclick = function () {
     if (!lastBlob) return;
-    var fallback = function () { toast('انگشت را روی عکس نگه دارید و ذخیره کنید.'); };
+    var fallback = function () {
+      try { var a = document.createElement('a'); a.href = URL.createObjectURL(lastBlob); a.download = 'weekly-plan-' + wkey() + '.png'; document.body.appendChild(a); a.click(); a.remove(); toast('عکس ذخیره شد.'); }
+      catch (e) { toast('انگشت را روی عکس نگه دارید و ذخیره کنید.'); }
+    };
     var cl = window.claude; if (!cl || !cl.use) { fallback(); return; }
     cl.use('downloads').then(function (d) {
       if (!d) { fallback(); return; }
@@ -604,4 +613,4 @@ textarea.out { width: 100%; min-height: 8rem; border: 1px solid var(--line); bac
 })();
 </script>
 
-</body></html>
+<script>if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }</script>
