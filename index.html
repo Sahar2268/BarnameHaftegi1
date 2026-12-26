@@ -567,11 +567,19 @@ textarea.out { width: 100%; min-height: 8rem; border: 1px solid var(--line); bac
       if (!desktop) return;
       try {
         if (desktop.app && desktop.app.dock && desktop.app.dock.setIcon) {
-          var c = document.createElement('canvas'); c.width = c.height = 256; var g = c.getContext('2d');
-          g.fillStyle = '#fbf7f0'; g.fillRect(0, 0, 256, 256); g.fillStyle = '#dde8d6'; g.fillRect(36, 56, 184, 44);
-          g.fillStyle = '#f6dcd2'; g.fillRect(36, 100, 92, 100); g.fillStyle = '#f8e3bd'; g.fillRect(128, 100, 92, 100);
-          g.strokeStyle = '#3d7656'; g.lineWidth = 6; g.strokeRect(36, 56, 184, 144);
-          desktop.app.dock.setIcon(c.toDataURL('image/png'));
+          var S = 512, c = document.createElement('canvas'); c.width = c.height = S; var g = c.getContext('2d');
+          var rr = function (x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+          g.fillStyle = '#2f6b4c'; rr(0, 0, S, S, 112); g.fill();
+          g.fillStyle = '#fffdf9'; rr(88, 112, 336, 308, 36); g.fill();
+          g.save(); rr(88, 112, 336, 308, 36); g.clip();
+          ['#dde8d6', '#f6dcd2', '#f8e3bd', '#e5dff0'].forEach(function (col, i) { g.fillStyle = col; g.fillRect(88 + i * 84, 112, 84, 84); });
+          g.restore();
+          g.fillStyle = '#e3dccf';
+          for (var r = 0; r < 3; r++) for (var q = 0; q < 4; q++) rr(106 + q * 78, 214 + r * 62, 62, 46, 10), g.fill();
+          g.fillStyle = '#e0a63c'; g.fillRect(142, 76, 26, 62); g.fillRect(344, 76, 26, 62);
+          g.strokeStyle = '#2f6b4c'; g.lineWidth = 22; g.lineCap = 'round'; g.lineJoin = 'round';
+          g.beginPath(); g.moveTo(262, 346); g.lineTo(300, 384); g.lineTo(368, 296); g.stroke();
+          desktop.app.dock.setIcon(c.toDataURL('image/png')).catch(function () {});
         }
       } catch (e) {}
       if (!desktop.install) return;
